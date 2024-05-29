@@ -400,5 +400,21 @@ if (axes != null) {
 
 Would you like to explore any of these files further or make any modifications? 😊
 
+ask@koder ➜ /run-list
+
+Created             ID                           Status       In         Out       
+------------------------------------------------------------------------------------
+2024-05-29 22:04:35 run_oru4pOkWKVwVUOjcKSJ1gjRW COMPLETED    14665      642       
+2024-05-29 22:03:05 run_lN7vrQm4pHxN2cgwdvqWyW4Q COMPLETED    10539      543       
+2024-05-29 22:01:47 run_1iJfbc2HZSRJ5sAjt2UbGOlE COMPLETED    20013      421       
+2024-05-29 21:52:03 run_vEmzrTfP0bRJ7Pvo1HXaKrxO COMPLETED    23169      419       
+2024-05-29 21:49:16 run_twLGLRqxDIJdjVqoSUWajySi COMPLETED    9671       489       
+2024-05-29 21:48:26 run_6LksUbcV925e7OydFygD9SHo COMPLETED    6268       443       
+2024-05-29 21:47:27 run_D73Sslg4e9QPOURp0cHA3FUN COMPLETED    2952       46        
+2024-05-29 21:46:47 run_XdLJeSPyflD2gJdwZHubLqP2 COMPLETED    2921       33        
+2024-05-29 21:46:14 run_amnEvSv8vvJq0xMcaavCAaKY COMPLETED    4861       92        
+2024-05-29 21:45:59 run_bF9dJ2XCYN1IhXnbTv0hCNyD COMPLETED    1988       40        
+2024-05-29 21:44:59 run_3ilbnIhkrzvC5lRbK6ImJTfv COMPLETED    1911       31        
+
 ask@koder ➜ 
 ```

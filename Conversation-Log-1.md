@@ -199,5 +199,206 @@ CJoyButtons getJoyButtons(int joy) {
 
 You added functions to retrieve joystick axes and buttons using GLFW. Would you like to inspect or modify any specific part of this code further? 😊
 
+ask@koder ➜ yes where is getJoButtons used?
+ ==> searchIndexedCode({"searchText": "getJoyButtons"}
+
+ ==> searchIndexedCode({"searchText": "joystick"}
+
+ ✔ COMPLETED
+
+The getJoyButtons function is used in the following files:
+
+### Source File: src/kotlin.c
+
+#### Code Snippet
+// Joysticks
+ktSetGetJoystickAxesFunc(getJoyAxes);
+ktSetGetJoystickButtonsFunc(getJoyButtons);
+
+
+### Kotlin File: kotlin-sdk/src/nativeMain/kotlin/com/fluxtah/application/api/Application.kt
+
+#### Code Snippet
+@OptIn(ExperimentalForeignApi::class)
+fun getJoystickButtons(joystickId: Int): JoystickButtons? {
+    c_getJoystickButtons!!.invoke(joystickId).useContents {
+        if (buttons == null) {
+            return null
+        }
+
+        val resultAxes = BooleanArray(count)
+        for (i in 0 until count) {
+            val pointerToFloatVar = buttons!! + i // Advance the pointer by i
+            resultAxes[i] = pointerToFloatVar!!.pointed.value.toInt() == 1
+        }
+        return JoystickButtons(resultAxes, count)
+    }
+}
+
+@OptIn(ExperimentalForeignApi::class)
+fun getJoystickAxes(joystickId: Int): JoystickAxes? {
+    c_getJoystickAxes!!.invoke(joystickId).useContents {
+        if (axes == null) {
+            return null
+        }
+
+        val resultAxes = FloatArray(count)
+        for (i in 0 until count) {
+            val pointerToFloatVar = axes!! + i // Advance the pointer by i
+            resultAxes[i] = pointerToFloatVar!!.pointed.value
+        }
+        return JoystickAxes(resultAxes, count)
+    }
+}
+
+
+Do you need more details on how getJoystickButtons is integrated or any modifications to the code? 😊
+
+ask@koder ➜ yes please
+ ✔ COMPLETED
+
+Let's dive deeper into how getJoystickButtons is integrated.
+
+### Integration in kotlin.c
+
+In the src/kotlin.c file, the getJoyButtons function is registered using the ktSetGetJoystickButtonsFunc function, which seems to be part of your Kotlin/Native setup for calling C functions from Kotlin.
+
+### Integration in Application.kt
+
+In the kotlin-sdk/src/nativeMain/kotlin/com/fluxtah/application/api/Application.kt file, the getJoystickButtons function is defined and mapped to the native C function:
+
+@OptIn(ExperimentalForeignApi::class)
+fun getJoystickButtons(joystickId: Int): JoystickButtons? {
+    c_getJoystickButtons!!.invoke(joystickId).useContents {
+        if (buttons == null) {
+            return null
+        }
+
+        val resultButtons = BooleanArray(count)
+        for (i in 0 until count) {
+            val pointerToFloatVar = buttons!! + i // Advance the pointer by i
+            resultButtons[i] = pointerToFloatVar!!.pointed.value.toInt() == 1
+        }
+        return JoystickButtons(resultButtons, count)
+    }
+}
+
+
+### Breakdown
+
+1. Call the Native Function: 
+   - c_getJoystickButtons!!.invoke(joystickId) calls the native function using Kotlin/Native interop.
+   
+2. Use Contents:
+   - .useContents { ... } accesses the contents of the native structure.
+   
+3. Check for NULL:
+   - if (buttons == null) { return null } checks if the buttons data is null.
+   
+4. Convert To Kotlin Array:
+   - Creates a BooleanArray of the button states.
+   - Iterates over the count of buttons and converts the native button states to Kotlin boolean values.
+
+5. Return Result:
+   - Returns an instance of JoystickButtons containing the button states.
+
+#### Additional Classes in Application.kt
+These classes are likely used to represent the joystick states in Kotlin:
+
+data class JoystickAxes(val axes: FloatArray, val count: Int)
+data class JoystickButtons(val buttons: BooleanArray, val count: Int)
+
+
+### Summary
+
+- getJoyButtons is registered in kotlin.c for being accessible from Kotlin.
+- The Kotlin function getJoystickButtons is implemented to call the C function, convert the result to a Kotlin-friendly format, and return it.
+
+Would you like to see or modify any specific part of the integration or need further details? 😊
+
+ask@koder ➜ can you show me where getJoystickButtons is used?
+ ==> searchIndexedCode({"searchText":"getJoystickButtons"}
+
+ ✔ COMPLETED
+
+The getJoystickButtons function is used in the following files:
+
+### Application.kt
+
+#### Function Definition
+
+This is where the function getJoystickButtons is defined, but it's not called within this file.
+@OptIn(ExperimentalForeignApi::class)
+fun getJoystickButtons(joystickId: Int): JoystickButtons? {
+    c_getJoystickButtons!!.invoke(joystickId).useContents {
+        if (buttons == null) {
+            return null
+        }
+
+        val resultAxes = BooleanArray(count)
+        for (i in 0 until count) {
+            val pointerToFloatVar = buttons!! + i // Advance the pointer by i
+            resultAxes[i] = pointerToFloatVar!!.pointed.value.toInt() == 1
+        }
+        return JoystickButtons(resultAxes, count)
+    }
+}
+
+
+### CJoystick.kt
+
+#### Function Mapping
+This file contains the mapping of the C function to Kotlin.
+@OptIn(ExperimentalForeignApi::class, ExperimentalNativeApi::class)
+@CName("ktSetGetJoystickButtonsFunc")
+fun ktSetGetJoystickButtonsFunc(fn: CPointer<CFunction<GetJoystickButtonsFunc>>) {
+    c_getJoystickButtons = { key ->
+        memScoped {
+            fn.reinterpret<CFunction<GetJoystickButtonsFunc>>()(key)
+        }
+    }
+}
+
+
+### PlayerInputComponent.kt
+
+#### Function Usage
+Here is where getJoystickButtons is used to get the joystick buttons state in the game component.
+val axes = getJoystickAxes(0)
+val buttons = getJoystickButtons(0)
+
+if (axes != null) {
+    if (axes.axes[0] > 0.5) {
+        playerShipData.input.isMovingRight = true
+    } else if (axes.axes[0] < -0.5) {
+        playerShipData.input.isMovingLeft = true
+    } else {
+        playerShipData.input.isMovingRight = false
+        playerShipData.input.isMovingLeft = false
+    }
+
+    if (axes.axes[1] > 0.5) {
+        playerShipData.input.isReversing = true
+    } else if (axes.axes[1] < -0.5) {
+        playerShipData.input.isMovingForward = true
+    } else {
+        playerShipData.input.isMovingForward = false
+        playerShipData.input.isReversing = false
+    }
+
+    if (axes.axes[2] > 0.5) {
+        playerShipData.input.isYawingRight = true
+    } else if (axes.axes[2] < -0.5) {
+        playerShipData.input.isYawingLeft = true
+    } else {
+
+
+### Summary
+- Definition: Application.kt
+- Function Mapping: CJoystick.kt
+- Usage: PlayerInputComponent.kt
+
+Would you like to explore any of these files further or make any modifications? 😊
+
 ask@koder ➜ 
 ```
